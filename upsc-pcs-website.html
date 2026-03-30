@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PCS Wallah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    [data-theme="dark"] {
+      --bg:#071432; --bg2:#0B1F4B; --surface:rgba(255,255,255,0.04);
+      --border:rgba(255,255,255,0.09); --text:#FFFFFF; --muted:#8899BB;
+      --chat-bg:#0D1B3E; --nav-bg:rgba(7,20,50,0.92); --modal-bg:#0B1F4B;
+      --input-bg:rgba(255,255,255,0.05);
+    }
+    [data-theme="light"] {
+      --bg:#F4F6FB; --bg2:#E8EDF7; --surface:rgba(0,0,0,0.04);
+      --border:rgba(0,0,0,0.10); --text:#0B1F4B; --muted:#6678A0;
+      --chat-bg:#EEF2FB; --nav-bg:rgba(255,255,255,0.95); --modal-bg:#FFFFFF;
+      --input-bg:rgba(0,0,0,0.05);
+    }
+    :root { --saffron:#FF6B00; --gold:#F5A623; }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s}
+    body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(255,107,0,.10) 0%,transparent 60%),radial-gradient(ellipse 60% 60% at 80% 80%,rgba(11,31,75,.5) 0%,transparent 70%)}
+    [data-theme="light"] body::before{opacity:.3}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:68px;transition:background .35s}
+    .logo{display:flex;align-items:center;gap:12px;cursor:pointer}
+    .logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--saffron),var(--gold));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .logo-text{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700}
+    .logo-text span{color:var(--gold)}
+    .nav-right{display:flex;align-items:center;gap:6px}
+    .nav-links{display:flex;gap:4px}
+    .nav-links a{text-decoration:none;color:var(--muted);padding:7px 15px;border-radius:8px;font-size:.9rem;font-weight:500;transition:all .2s;cursor:pointer}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--surface)}
+    .nav-links a.active{color:var(--gold)}
+    .theme-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:1.1rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+    .theme-btn:hover{border-color:var(--gold)}
+    .admin-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:10px;cursor:pointer;font-size:.82rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:6px}
+    .admin-btn:hover{color:var(--text);border-color:var(--muted)}
+    .admin-btn.logged-in{color:#2ECC71;border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.08)}
+    .ham-btn{display:none;background:none;border:none;color:var(--text);font-size:1.5rem;cursor:pointer;padding:4px}
+
+    /* MOBILE MENU */
+    .mobile-menu{display:none;position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+    .mobile-menu.open{display:flex}
+    .mobile-panel{background:var(--modal-bg);width:80%;max-width:300px;height:100%;padding:30px 24px;display:flex;flex-direction:column;gap:10px;animation:slideIn .3s ease;border-right:1px solid var(--border)}
+    @keyframes slideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+    .m-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:8px}
+    .m-logo span{color:var(--gold)}
+    .m-link{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:10px;color:var(--muted);font-size:1rem;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .2s;background:none;text-align:left;width:100%}
+    .m-link:hover,.m-link.active{background:var(--surface);color:var(--text);border-color:var(--border)}
+    .m-link.active{color:var(--gold)}
+    .m-div{height:1px;background:var(--border);margin:4px 0}
+    .m-close{margin-top:auto;padding:12px;border-radius:10px;background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.2);color:#ff6b6b;cursor:pointer;font-size:.9rem;font-weight:600}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--modal-bg);border:1px solid var(--border);border-radius:20px;padding:36px;width:90%;max-width:380px;animation:popIn .3s cubic-bezier(.17,.67,.3,1.3)}
+    @keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+    .modal h2{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:6px}
+    .modal p{color:var(--muted);font-size:.9rem;margin-bottom:24px}
+    .modal-input{width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:13px 16px;border-radius:10px;font-size:1rem;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;transition:border-color .2s}
+    .modal-input:focus{border-color:rgba(255,107,0,.5)}
+    .modal-error{color:#ff6b6b;font-size:.85rem;margin-bottom:12px;min-height:20px}
+    .modal-btns{display:flex;gap:10px}
+    .btn-primary{flex:1;background:linear-gradient(135deg,var(--saffron),var(--gold));color:#000;font-weight:700;border:none;padding:13px;border-radius:10px;font-size:.95rem;cursor:pointer;transition:transform .2s,box-shadow .2s}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,107,0,.4)}
+    .btn-cancel{padding:13px 20px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.9rem;transition:all .2s}
+    .btn-cancel:hover{color:var(--text);border-color:var(--muted)}
+
+    /* SECTIONS */
+    .page{position:relative;z-index:1}
+    .section{display:none;padding:50px 5%;min-height:calc(100vh - 68px)}
+    .section.active{display:block;animation:fadeUp .4s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    /* HERO */
+    .hero{text-align:center;padding-top:80px}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.3);color:var(--gold);padding:6px 18px;border-radius:50px;font-size:.82rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+    .founder-line{font-size:.88rem;color:var(--muted);margin-bottom:16px}
+    .founder-line strong{color:var(--gold);font-size:1rem}
+    h1.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:900;line-height:1.15;margin-bottom:18px}
+    h1.hero-title em{font-style:normal;background:linear-gradient(135deg,var(--saffron),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-sub{font-size:1.1rem;color:var(--muted);max-width:550px;margin:0 auto 40px;line-height:1.7}
+    .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:64px}
+    .btn-outline{background:transparent;color:var(--text);font-weight:500;border:1px solid var(--border);padding:14px 30px;border-radius:10px;font-size:.95rem;cursor:pointer;transition:all .2s}
+    .btn-outline:hover{background:var(--surface);border-color:var(--muted)}
+    .stats-row{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;padding:30px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:60px}
+    .stat{text-align:center}
+    .stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--gold)}
+    .stat-label{font-size:.82rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+    .section-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:8px}
+    .section-title span{color:var(--gold)}
+    .section-desc{color:var(--muted);font-size:.95rem;margin-bottom:30px}
+    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .sub-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+    .sub-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--saffron),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .3s}
+    .sub-card:hover{background:rgba(255,255,255,.07);transform:translateY(-3px)}
+    .sub-card:hover::before{transform:scaleX(1)}
+    .sub-card .card-icon{font-size:2rem;margin-bottom:12px}
+    .sub-card h3{font-size:1rem;font-weight:600;margin-bottom:6px}
+    .sub-card p{font-size:.82rem;color:var(--muted)}
+
+    /* FILES */
+    .files-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+    .search-box{display:flex;align-items:center;gap:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:0 16px;flex:1;max-width:360px;transition:border-color .2s}
+    .search-box:focus-within{border-color:rgba(255,107,0,.5)}
+    .search-box span{color:var(--muted);font-size:1rem}
+    .search-box input{background:none;border:none;outline:none;color:var(--text);font-size:.92rem;font-family:'DM Sans',sans-serif;padding:11px 0;width:100%}
+    .search-box input::placeholder{color:var(--muted)}
+    .upload-zone{border:2px dashed rgba(255,107,0,.4);border-radius:16px;padding:40px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:24px;background:rgba(255,107,0,.03)}
+    .upload-zone.locked{cursor:not-allowed;opacity:.5;pointer-events:none}
+    .upload-zone:hover:not(.locked),.upload-zone.drag-over{border-color:var(--saffron);background:rgba(255,107,0,.07)}
+    .upload-icon{font-size:2.5rem;margin-bottom:12px}
+    .upload-zone h3{font-size:1.1rem;margin-bottom:6px}
+    .upload-zone p{font-size:.85rem;color:var(--muted)}
+    #fileInput{display:none}
+    .filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+    .tab{padding:7px 18px;border-radius:50px;font-size:.85rem;cursor:pointer;border:1px solid var(--border);color:var(--muted);transition:all .2s;background:transparent}
+    .tab.active,.tab:hover{background:linear-gradient(135deg,var(--saffron),var(--gold));color:#000;border-color:transparent;font-weight:600}
+    .files-list{display:flex;flex-direction:column;gap:10px}
+    .file-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;transition:background .2s}
+    .file-item:hover{background:rgba(255,255,255,.06)}
+    .file-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+    .file-icon.pdf{background:rgba(255,60,60,.15)}
+    .file-icon.image{background:rgba(60,200,100,.15)}
+    .file-icon.doc{background:rgba(60,120,255,.15)}
+    .file-icon.other{background:rgba(255,200,60,.15)}
+    .file-info{flex:1;min-width:0}
+    .file-name{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .file-meta{font-size:.78rem;color:var(--muted);margin-top:3px}
+    .file-tag{padding:3px 10px;border-radius:50px;font-size:.75rem;font-weight:600;background:rgba(255,107,0,.15);color:var(--gold);border:1px solid rgba(255,107,0,.2);white-space:nowrap}
+    .file-actions{display:flex;gap:8px}
+    .icon-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.9rem;transition:all .2s}
+    .icon-btn:hover{color:var(--text);border-color:var(--muted)}
+    .icon-btn.danger:hover{color:#ff6b6b;border-color:rgba(255,107,107,.4)}
+    .empty-state{text-align:center;padding:60px;color:var(--muted)}
+    .empty-state .empty-icon{font-size:3rem;margin-bottom:14px}
+
+    /* CHAT */
+    .chat-layout{display:grid;grid-template-columns:260px 1fr;gap:20px;height:calc(100vh - 160px)}
+    .chat-sidebar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .chat-sidebar h3{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
+    .topic-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.85rem;text-align:left;transition:all .2s;display:flex;gap:8px;align-items:center}
+    .topic-btn:hover{background:var(--surface);color:var(--text)}
+    .topic-btn.selected{background:rgba(255,107,0,.1);border-color:rgba(255,107,0,.3);color:var(--gold)}
+    .chat-main{background:var(--chat-bg);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;transition:background .35s}
+    .chat-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .ai-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+    .ai-name{font-weight:700;font-size:.95rem}
+    .ai-sub{font-size:.78rem;color:var(--muted)}
+    .online-dot{width:8px;height:8px;background:#2ECC71;border-radius:50%;margin-left:auto;box-shadow:0 0 8px #2ECC71}
+    .messages-wrap{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:18px}
+    .messages-wrap::-webkit-scrollbar{width:5px}
+    .messages-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+    .msg{display:flex;gap:12px;max-width:80%}
+    .msg.user{align-self:flex-end;flex-direction:row-reverse}
+    .msg-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700}
+    .msg.bot .msg-avatar{background:linear-gradient(135deg,var(--saffron),var(--gold));color:#000}
+    .msg.user .msg-avatar{background:var(--bg2);border:1px solid var(--border)}
+    .msg-bubble{padding:12px 16px;border-radius:14px;font-size:.9rem;line-height:1.6}
+    .msg.bot .msg-bubble{background:rgba(255,255,255,.06);border:1px solid var(--border);border-bottom-left-radius:4px}
+    .msg.user .msg-bubble{background:linear-gradient(135deg,rgba(255,107,0,.25),rgba(245,166,35,.15));border:1px solid rgba(255,107,0,.2);border-bottom-right-radius:4px}
+    .msg-time{font-size:.72rem;color:var(--muted);margin-top:5px}
+    .typing{display:flex;gap:5px;align-items:center;padding:4px 0}
+    .typing span{width:7px;height:7px;background:var(--gold);border-radius:50%;animation:blink 1.2s infinite}
+    .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+    @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+    .chat-input-area{padding:16px 22px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end}
+    .chat-input{flex:1;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:12px 16px;font-size:.9rem;font-family:'DM Sans',sans-serif;border-radius:12px;resize:none;outline:none;min-height:46px;max-height:120px;transition:border-color .2s}
+    .chat-input:focus{border-color:rgba(255,107,0,.5)}
+    .chat-input::placeholder{color:var(--muted)}
+    .send-btn{background:linear-gradient(135deg,var(--saffron),var(--gold));border:none;border-radius:12px;width:46px;height:46px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s,box-shadow .2s}
+    .send-btn:hover{transform:scale(1.05);box-shadow:0 4px 20px rgba(255,107,0,.4)}
+    .send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:30px;right:30px;z-index:9999;background:linear-gradient(135deg,var(--saffron),var(--gold));color:#000;padding:12px 22px;border-radius:10px;font-weight:600;font-size:.9rem;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.17,.67,.3,1.3);box-shadow:0 8px 30px rgba(255,107,0,.4)}
+    .toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:768px){
+      .nav-links,.admin-btn{display:none!important}
+      .ham-btn{display:flex!important}
+      .chat-layout{grid-template-columns:1fr;height:auto}
+      .chat-sidebar{display:none}
+      .chat-main{height:72vh}
+      .section{padding:30px 4%}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="show('home')">
+    <div class="logo-icon">🏛️</div>
+    <div class="logo-text">PCS <span>Wallah</span></div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a onclick="show('home')" class="active" id="tab-home">🏠 Home</a>
+      <a onclick="show('files')" id="tab-files">📁 Study Files</a>
+      <a onclick="show('chat')" id="tab-chat">🤖 AI Tutor</a>
+    </div>
+    <button class="admin-btn" id="adminBtn" onclick="openAdminModal()">🔒 Admin</button>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">🌙</button>
+    <button class="ham-btn" onclick="openMobMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobMenu" onclick="if(event.target===this)closeMobMenu()">
+  <div class="mobile-panel">
+    <div class="m-logo">PCS <span>Wallah</span></div>
+    <button class="m-link active" id="m-home" onclick="mShow('home')">🏠 &nbsp;Home</button>
+    <button class="m-link" id="m-files" onclick="mShow('files')">📁 &nbsp;Study Files</button>
+    <button class="m-link" id="m-chat" onclick="mShow('chat')">🤖 &nbsp;AI Tutor</button>
+    <div class="m-div"></div>
+    <button class="m-link" onclick="closeMobMenu();openAdminModal()">🔒 &nbsp;Admin Login</button>
+    <button class="m-link" id="mThemeBtn" onclick="toggleTheme()">🌙 &nbsp;Light Mode</button>
+    <button class="m-close" onclick="closeMobMenu()">✕ &nbsp;Close Menu</button>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal">
+    <h2>🔐 Admin Login</h2>
+    <p>Sirf admin files upload/delete kar sakta hai. Password daalo:</p>
+    <input type="password" class="modal-input" id="adminPassInput" placeholder="Password daalo..." onkeydown="if(event.key==='Enter')checkAdmin()"/>
+    <div class="modal-error" id="adminError"></div>
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="checkAdmin()">Login</button>
+      <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- HOME -->
+  <div class="section active" id="sec-home">
+    <div class="hero">
+      <div class="badge">🇮🇳 &nbsp; UPSC · PCS · State Services</div>
+      <div class="founder-line">Founded by &nbsp;<strong>Aman Kashoudhan</strong></div>
+      <h1 class="hero-title">सफलता की <em>राह</em> यहाँ से<br>शुरू होती है</h1>
+      <p class="hero-sub">Important study material, notes, previous year papers aur AI tutor — sab kuch ek jagah. Apni tayyari ko next level pe le jaao.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="show('files')">📚 Study Material Dekho</button>
+        <button class="btn-outline" onclick="show('chat')">🤖 AI Se Poochho</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-num" id="fileCount">0</div><div class="stat-label">Files</div></div>
+        <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Subjects</div></div>
+        <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">AI Tutor</div></div>
+        <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Always</div></div>
+      </div>
+      <div class="section-title">Subject-wise <span>Material</span></div>
+      <p class="section-desc">Apna subject chunein aur study material access karein</p>
+      <div class="cards-grid">
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">📜</div><h3>Indian History</h3><p>Ancient, Medieval, Modern</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">🌍</div><h3>Geography</h3><p>Physical, Human & Economic</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">⚖️</div><h3>Polity</h3><p>Constitution & Governance</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">📊</div><h3>Economics</h3><p>Micro, Macro & Budget</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">🔬</div><h3>Science & Tech</h3><p>GS Paper 3</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">🌿</div><h3>Environment</h3><p>Ecology & Climate</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">📰</div><h3>Current Affairs</h3><p>Monthly Compilations</p></div>
+        <div class="sub-card" onclick="show('files')"><div class="card-icon">📝</div><h3>Previous Papers</h3><p>Last 10 Years</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILES -->
+  <div class="section" id="sec-files">
+    <div class="files-top-row">
+      <div>
+        <div class="section-title">📁 Study <span>Files</span></div>
+        <p class="section-desc" style="margin-bottom:0">Notes, papers aur resources</p>
+      </div>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Files search karein..." oninput="renderFiles()"/>
+      </div>
+    </div>
+    <div class="upload-zone locked" id="uploadZone" onclick="uploadClick()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+      <input type="file" id="fileInput" multiple onchange="handleFiles(this.files)"/>
+      <div class="upload-icon" id="uploadIcon">🔒</div>
+      <h3 id="uploadTitle">Admin Login Karein Files Upload Karne Ke Liye</h3>
+      <p id="uploadDesc">Sirf admin files upload kar sakta hai</p>
+    </div>
+    <div class="filter-tabs">
+      <button class="tab active" onclick="filterFiles('all',this)">All Files</button>
+      <button class="tab" onclick="filterFiles('pdf',this)">📄 PDF</button>
+      <button class="tab" onclick="filterFiles('image',this)">🖼️ Images</button>
+      <button class="tab" onclick="filterFiles('doc',this)">📝 Docs</button>
+    </div>
+    <div class="files-list" id="filesList"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="section" id="sec-chat">
+    <div class="chat-layout">
+      <div class="chat-sidebar">
+        <h3>🎯 Topics</h3>
+        <button class="topic-btn selected" onclick="setTopic(this,'UPSC general preparation ke baare mein guide karo')">🏛️ UPSC Prep</button>
+        <button class="topic-btn" onclick="setTopic(this,'Indian history ke important topics batao UPSC ke liye')">📜 History</button>
+        <button class="topic-btn" onclick="setTopic(this,'Indian Polity aur Constitution ke important topics')">⚖️ Polity</button>
+        <button class="topic-btn" onclick="setTopic(this,'Geography ke important topics UPSC GS ke liye')">🌍 Geography</button>
+        <button class="topic-btn" onclick="setTopic(this,'Indian Economy aur budget ke important points')">📊 Economy</button>
+        <button class="topic-btn" onclick="setTopic(this,'Current affairs UPSC ke perspective se samjhao')">📰 Current Affairs</button>
+        <button class="topic-btn" onclick="setTopic(this,'PCS state services exam strategy aur tips')">🗺️ PCS / State</button>
+        <button class="topic-btn" onclick="setTopic(this,'UPSC prelims strategy aur important topics')">📋 Prelims Tips</button>
+        <button class="topic-btn" onclick="setTopic(this,'UPSC mains answer writing tips aur strategy')">✍️ Mains Strategy</button>
+        <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border)">
+          <button class="topic-btn" onclick="clearChat()" style="color:#ff6b6b;border-color:rgba(255,107,107,.2);width:100%;justify-content:center">🗑️ Chat Clear</button>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-name">PCS Wallah AI Tutor</div>
+            <div class="ai-sub">By Aman Kashoudhan · UPSC & PCS Expert</div>
+          </div>
+          <div class="online-dot"></div>
+        </div>
+        <div class="messages-wrap" id="messagesWrap">
+          <div class="msg bot">
+            <div class="msg-avatar">🤖</div>
+            <div>
+              <div class="msg-bubble">Namaste! 🙏 Main <strong>PCS Wallah</strong> ka AI Tutor hoon — <strong>Aman Kashoudhan</strong> ki taraf se aapka swagat hai!<br><br>History, Polity, Geography, Economy, Current Affairs ya exam strategy — kuch bhi poochho! 💪</div>
+              <div class="msg-time">Just now</div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chatInput" placeholder="Apna sawaal yahan likhein... (Enter se bhejein)" rows="1" onkeydown="keySubmit(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const ADMIN_PASS = 'pcs2025'; // ← Yahan apna password change karein
+  let isAdmin = false;
+
+  // ADMIN
+  function openAdminModal(){
+    if(isAdmin){logoutAdmin();return;}
+    document.getElementById('adminPassInput').value='';
+    document.getElementById('adminError').textContent='';
+    document.getElementById('adminModal').classList.add('open');
+    setTimeout(()=>document.getElementById('adminPassInput').focus(),100);
+  }
+  function closeAdminModal(){document.getElementById('adminModal').classList.remove('open');}
+  function checkAdmin(){
+    const v=document.getElementById('adminPassInput').value;
+    if(v===ADMIN_PASS){
+      isAdmin=true;closeAdminModal();updateAdminUI();showToast('✅ Admin login successful!');
+    }else{
+      document.getElementById('adminError').textContent='❌ Galat password!';
+      document.getElementById('adminPassInput').value='';
+      document.getElementById('adminPassInput').focus();
+    }
+  }
+  function logoutAdmin(){isAdmin=false;updateAdminUI();showToast('🔒 Admin logout ho gaya');}
+  function updateAdminUI(){
+    const btn=document.getElementById('adminBtn');
+    const zone=document.getElementById('uploadZone');
+    if(isAdmin){
+      btn.innerHTML='✅ Admin';btn.classList.add('logged-in');
+      zone.classList.remove('locked');
+      document.getElementById('uploadIcon').textContent='☁️';
+      document.getElementById('uploadTitle').textContent='Files Yahan Drag & Drop Karein';
+      document.getElementById('uploadDesc').textContent='Ya click karke select karein · PDF, Images, Word, PPT';
+    }else{
+      btn.innerHTML='🔒 Admin';btn.classList.remove('logged-in');
+      zone.classList.add('locked');
+      document.getElementById('uploadIcon').textContent='🔒';
+      document.getElementById('uploadTitle').textContent='Admin Login Karein Files Upload Karne Ke Liye';
+      document.getElementById('uploadDesc').textContent='Sirf admin files upload kar sakta hai';
+    }
+    renderFiles();
+  }
+
+  // THEME
+  function toggleTheme(){
+    const html=document.documentElement;
+    const dark=html.getAttribute('data-theme')==='dark';
+    const next=dark?'light':'dark';
+    html.setAttribute('data-theme',next);
+    document.getElementById('themeBtn').textContent=dark?'☀️':'🌙';
+    document.getElementById('mThemeBtn').textContent=dark?'🌙 \u00a0Dark Mode':'☀️ \u00a0Light Mode';
+    localStorage.setItem('pcs_theme',next);
+  }
+
+  // NAV
+  function show(s){
+    document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+    document.getElementById('sec-'+s).classList.add('active');
+    document.getElementById('tab-'+s).classList.add('active');
+    closeMobMenu();
+  }
+  function mShow(s){
+    show(s);
+    document.querySelectorAll('.m-link').forEach(b=>b.classList.remove('active'));
+    document.getElementById('m-'+s).classList.add('active');
+  }
+
+  // MOBILE MENU
+  function openMobMenu(){document.getElementById('mobMenu').classList.add('open');}
+  function closeMobMenu(){document.getElementById('mobMenu').classList.remove('open');}
+
+  // FILES
+  let files=JSON.parse(localStorage.getItem('pcs_files')||'[]');
+  let activeFilter='all';
+  function saveFiles(){
+    localStorage.setItem('pcs_files',JSON.stringify(files.map(f=>({name:f.name,size:f.size,type:f.type,tag:f.tag,time:f.time}))));
+    document.getElementById('fileCount').textContent=files.length;
+  }
+  function getType(n){const e=n.split('.').pop().toLowerCase();if(e==='pdf')return'pdf';if(['jpg','jpeg','png','gif','webp','svg'].includes(e))return'image';if(['doc','docx','ppt','pptx','txt','odt'].includes(e))return'doc';return'other';}
+  function getIcon(t){return{pdf:'📄',image:'🖼️',doc:'📝',other:'📎'}[t]||'📎';}
+  function getTag(n){n=n.toLowerCase();if(n.includes('history')||n.includes('itihas'))return'History';if(n.includes('polity')||n.includes('constitution'))return'Polity';if(n.includes('geo')||n.includes('bhugol'))return'Geography';if(n.includes('eco'))return'Economy';if(n.includes('current')||n.includes('news'))return'Current Affairs';if(n.includes('science')||n.includes('tech'))return'Sci & Tech';return'General';}
+  function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB';}
+  function uploadClick(){if(!isAdmin){openAdminModal();}else{document.getElementById('fileInput').click();}}
+  function handleFiles(fl){
+    if(!isAdmin){showToast('🔒 Admin login karein pehle!');return;}
+    Array.from(fl).forEach(file=>{
+      const r=new FileReader();
+      r.onload=e=>{
+        files.unshift({name:file.name,size:file.size,type:getType(file.name),tag:getTag(file.name),time:new Date().toLocaleDateString('hi-IN'),data:e.target.result});
+        saveFiles();renderFiles();showToast('✅ '+file.name+' upload ho gaya!');
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  function filterFiles(type,btn){
+    activeFilter=type;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');renderFiles();
+  }
+  function renderFiles(){
+    const list=document.getElementById('filesList');
+    const q=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
+    let filt=activeFilter==='all'?files:files.filter(f=>f.type===activeFilter);
+    if(q)filt=filt.filter(f=>f.name.toLowerCase().includes(q)||f.tag.toLowerCase().includes(q));
+    if(!filt.length){
+      list.innerHTML=`<div class="empty-state"><div class="empty-icon">${q?'🔎':'📂'}</div><p>${q?'"'+q+'" ke liye koi result nahi':'Is category mein koi file nahi hai'}</p></div>`;
+      return;
+    }
+    list.innerHTML=filt.map((f,i)=>`
+      <div class="file-item">
+        <div class="file-icon ${f.type}">${getIcon(f.type)}</div>
+        <div class="file-info"><div class="file-name">${f.name}</div><div class="file-meta">${fmtSize(f.size)} &nbsp;·&nbsp; ${f.time}</div></div>
+        <div class="file-tag">${f.tag}</div>
+        <div class="file-actions">
+          ${f.data?`<button class="icon-btn" onclick="dlFile(${i})" title="Download">⬇️</button>`:''}
+          ${isAdmin?`<button class="icon-btn danger" onclick="delFile(${i})" title="Delete">🗑️</button>`:''}
+        </div>
+      </div>`).join('');
+  }
+  function dlFile(i){const f=files[i];const a=document.createElement('a');a.href=f.data;a.download=f.name;a.click();}
+  function delFile(i){if(!isAdmin){showToast('🔒 Admin login karein!');return;}files.splice(i,1);saveFiles();renderFiles();showToast('🗑️ File delete ho gaya');}
+  function dragOver(e){e.preventDefault();if(isAdmin)document.getElementById('uploadZone').classList.add('drag-over');}
+  function dragLeave(){document.getElementById('uploadZone').classList.remove('drag-over');}
+  function dropFile(e){e.preventDefault();dragLeave();if(isAdmin)handleFiles(e.dataTransfer.files);else openAdminModal();}
+
+  // CHAT
+  let chatHistory=[],isTyping=false;
+  function setTopic(btn,prompt){document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');document.getElementById('chatInput').value=prompt;document.getElementById('chatInput').focus();}
+  function addMsg(role,text){
+    const wrap=document.getElementById('messagesWrap');
+    const time=new Date().toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'});
+    const div=document.createElement('div');div.className='msg '+role;
+    div.innerHTML=`<div class="msg-avatar">${role==='bot'?'🤖':'👤'}</div><div><div class="msg-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>')}</div><div class="msg-time">${time}</div></div>`;
+    wrap.appendChild(div);wrap.scrollTop=wrap.scrollHeight;
+  }
+  function showTyping(){const wrap=document.getElementById('messagesWrap');const div=document.createElement('div');div.className='msg bot';div.id='typingMsg';div.innerHTML=`<div class="msg-avatar">🤖</div><div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>`;wrap.appendChild(div);wrap.scrollTop=wrap.scrollHeight;}
+  function removeTyping(){document.getElementById('typingMsg')?.remove();}
+  async function sendMessage(){
+    const input=document.getElementById('chatInput');
+    const msg=input.value.trim();
+    if(!msg||isTyping)return;
+    input.value='';autoResize(input);
+    addMsg('user',msg);chatHistory.push({role:'user',content:msg});
+    isTyping=true;document.getElementById('sendBtn').disabled=true;showTyping();
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+          system:'Aap PCS Wallah ke expert UPSC aur PCS exam tutor hain. PCS Wallah ko Aman Kashoudhan ne banaya hai. Hindi aur English dono mein jawab de sakte hain. UPSC Civil Services, State PCS aur Indian governance ke baare mein deep knowledge hai. Jawab clear, structured aur helpful ho. Important points bold karein.',
+          messages:chatHistory})
+      });
+      const data=await res.json();
+      const reply=data.content?.map(c=>c.text||'').join('')||'Kuch galat ho gaya. Dobara try karein.';
+      removeTyping();addMsg('bot',reply);chatHistory.push({role:'assistant',content:reply});
+    }catch(err){
+      removeTyping();addMsg('bot','⚠️ Network error. Internet check karein aur dobara try karein.');
+    }
+    isTyping=false;document.getElementById('sendBtn').disabled=false;document.getElementById('chatInput').focus();
+  }
+  function clearChat(){chatHistory=[];document.getElementById('messagesWrap').innerHTML=`<div class="msg bot"><div class="msg-avatar">🤖</div><div><div class="msg-bubble">Chat clear ho gaya! 🌟 Koi naya sawaal poochhe.</div></div></div>`;showToast('🗑️ Chat clear ho gaya');}
+  function keySubmit(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+  function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+
+  // TOAST
+  function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+  // INIT
+  (function(){
+    const t=localStorage.getItem('pcs_theme')||'dark';
+    document.documentElement.setAttribute('data-theme',t);
+    document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️';
+    renderFiles();
+    document.getElementById('fileCount').textContent=files.length;
+  })();
+</script>
+</body>
+</html>
